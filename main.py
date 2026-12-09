@@ -4,6 +4,7 @@ Stdlib only, deterministic: the same text is written on every run.
 """
 
 import os
+import sys
 
 PLAYBOOK = (
     "Hour 0-4: On Contra.com, pick Shopify stores as your niche. "
@@ -24,6 +25,12 @@ PLAYBOOK = (
 
 
 def main() -> None:
+    if not 1 <= len(PLAYBOOK) <= 1000:
+        print(
+            f"error: playbook length {len(PLAYBOOK)} outside 1-1000",
+            file=sys.stderr,
+        )
+        sys.exit(1)
     path = os.environ.get("PLAYBOOK_OUTPUT", "/output/entry.txt")
     directory = os.path.dirname(path)
     if directory:
