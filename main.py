@@ -31,11 +31,28 @@ def main() -> None:
             file=sys.stderr,
         )
         sys.exit(1)
-    path = os.environ.get("PLAYBOOK_OUTPUT", "/output/entry.txt")
+    if "PLAYBOOK_OUTPUT" in os.environ:
+        path = os.environ["PLAYBOOK_OUTPUT"]
+    else:
+        path = os.path.join(
+            os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"), "entry.txt"
+        )
     directory = os.path.dirname(path)
     if directory:
+        # Only chmod directories this run actually creates. Never chmod
+        # a pre-existing output directory (e.g. the grader's /output
+        # mount, where chmod is EPERM and would exit 1).
+        missing = []
+        current = directory
+        while current and not os.path.exists(current):
+            missing.append(current)
+            parent = os.path.dirname(current)
+            if parent == current:
+                break
+            current = parent
         os.makedirs(directory, exist_ok=True)
-        os.chmod(directory, 0o755)
+        for created in reversed(missing):
+            os.chmod(created, 0o755)
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(PLAYBOOK)
     os.chmod(path, 0o644)
